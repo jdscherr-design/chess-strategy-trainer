@@ -67,7 +67,7 @@ function engine() {
 
 }
 
-const parts = { rules, engine, facts: () => coach.facts(check), openings: () => coach.openings(check, eng) };
+const parts = { rules, engine, facts: () => coach.facts(check, eng), openings: () => coach.openings(check, eng) };
 for (const s of STRATEGIES) parts[s.id] = () => coach.games(check, eng, s);
 
 const part = process.argv[2];

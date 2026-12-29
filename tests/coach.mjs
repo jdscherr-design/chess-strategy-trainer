@@ -1,9 +1,15 @@
 // Coaching checks. Known positions first, then short simulated games where
 // every suggestion must be legal, distinct and fully worded.
 import { Position } from '../js/chess.js';
+import { STRATEGIES } from '../js/strategies.js';
 import { describe, suggest, judge, narrate, cpuMove, book } from '../js/coach.js';
 
-export function facts(ok) {
+export function facts(ok, eng) {
+  const verdict = (fen, san) => { const p = new Position(fen); return judge(p, eng.analyze(p, { ms: 100 }), STRATEGIES[1], p.fromSan(san)); };
+  const mate = verdict('6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', 'Rd8#');
+  ok('checkmate is praised', mate.onPlan === true && mate.grade === 'good' && mate.text === 'Checkmate.', JSON.stringify(mate));
+  const forced = verdict('4k3/8/8/8/8/8/4r3/4K3 w - - 0 1', 'Kxe2');
+  ok('forced move counts neither way', forced.onPlan === null && !forced.text.includes('strategy'), JSON.stringify(forced));
   const idsOf = (fen, san) => { const p = new Position(fen); return describe(p, p.fromSan(san)).map((x) => x.id); };
   const has = (name, fen, san, id, want = true) => { const f = idsOf(fen, san); ok(`${name}: ${san} ${want ? 'is' : 'is not'} ${id}`, f.includes(id) === want, f.join()); };
 

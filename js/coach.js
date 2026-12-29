@@ -484,7 +484,9 @@ export function judge(pos, analysis, strategy, m) {
   root.facts ??= describe(pos, m, { lastCapture, score: root.score });
   root.fit = fitOf(root.facts, strategy) + (root.note ? 120 : 0);
   const why = whyLine(strategy, root.facts, pos.turn ^ 1, pos.full);
-  const onPlan = root.fit >= 24 && why;
+  // Forced moves say nothing about the plan, so they count neither way (null).
+  const is = (...ids) => root.facts.some((x) => ids.includes(x.id));
+  const onPlan = is('mate', 'mateIn') ? true : is('evade', 'stopsMate') ? null : root.fit >= 24 && !!why;
   const facts = rankFacts(root.facts, strategy).slice(0, 2).map((x) => x.text).join(' ');
   let grade = 'good';
   if (root === best || loss <= root.tolerance) grade = 'good';
@@ -492,9 +494,9 @@ export function judge(pos, analysis, strategy, m) {
   else grade = 'mistake';
   if (best.score > 600 && root.score > 500 && grade === 'mistake') grade = 'loose';
   const text = grade === 'good'
-    ? [root.note?.note ?? facts, onPlan ? why.text : 'Sound, though it does not push your strategy forward.'].filter(Boolean).join(' ')
+    ? [root.note?.note ?? facts, why && onPlan ? why.text : onPlan === false ? 'Sound, though it does not push your strategy forward.' : ''].filter(Boolean).join(' ')
     : `${costText(pos, root, best)} ${pos.san(best.m)} was stronger.`;
-  return { grade, onPlan: !!onPlan, san: pos.san(m), text };
+  return { grade, onPlan, san: pos.san(m), text };
 }
 
 // What the CPU's move does, told to the learner. Call before the move is made.

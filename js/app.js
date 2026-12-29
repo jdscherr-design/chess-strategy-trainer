@@ -343,11 +343,11 @@ class Game {
   }
 
   summary() {
-    const mine = this.log.filter((x) => !x.cpu && x.grade), plan = mine.filter((x) => x.onPlan).length, r = this.result;
+    const mine = this.log.filter((x) => !x.cpu && x.grade), free = mine.filter((x) => x.onPlan !== null), plan = free.filter((x) => x.onPlan).length, r = this.result;
     const bad = mine.filter((x) => x.grade === 'mistake');
     const title = r.winner === null ? `Draw by ${r.reason}` : r.winner === this.side ? 'You won by checkmate' : `${SIDE[r.winner]} won by checkmate`;
     return `<div class="over"><h2>${title}</h2>
-      <p>${plan} of your ${mine.length} moves served the strategy.${bad.length ? ` ${bad.length === 1 ? 'One move was' : `${bad.length} moves were`} costly:` : mine.length ? ' None of them were costly.' : ''}</p>
+      <p>${free.length ? `${plan} of the ${free.length} moves where you had a real choice served the strategy.` : ''}${bad.length ? ` ${bad.length === 1 ? 'One move was' : `${bad.length} moves were`} costly:` : mine.length ? ' None of them were costly.' : ''}</p>
       ${bad.length ? `<ul>${bad.slice(0, 5).map((x) => `<li><b>${Math.floor(x.ply / 2) + 1}${x.ply % 2 ? '...' : '.'} ${esc(x.san)}</b> ${esc(x.text)}</li>`).join('')}</ul>` : ''}
       <div class="more"><button type="button" class="main" data-do="again">Play this again</button><a href="#/">Choose another strategy</a></div></div>`;
   }
